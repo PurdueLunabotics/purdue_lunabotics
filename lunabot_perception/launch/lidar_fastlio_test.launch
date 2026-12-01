@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Standalone Unitree L2 + FAST-LIO bench test. No robot, no URDF, no rtabmap.
+
+    ros2 launch lunabot_perception lidar_fastlio_test.launch
+
+  Requires the dev machine to be on the lidar's subnet: local_ip in lidar.launch is
+  192.168.1.2, lidar_ip is 192.168.1.62.
+
+  FAST-LIO needs no external TF here: it takes the IMU->lidar extrinsic from
+  config/unilidar_l2.yaml and publishes its own camera_init -> body transform. That is
+  why this works without robot_state_publisher.
+
+  The 'mini' namespace is pushed so topics land on /mini/unilidar/{cloud,imu}, matching
+  both the yaml and what robot.launch produces on the real robot.
+
+  What to look for:
+    - /mini/unilidar/imu publishing at all   -> work_mode bit2 is clear (IMU enabled)
+    - clouds of a few thousand points        -> cloud_scan_num is taking effect
+    - /Odometry not drifting while stationary
+    - clouds not smearing when you rotate    -> timestamp_unit is correct
+-->
+<launch>
+    <arg name="rviz" default="true"/>
+
+    <group>
+        <push_ros_namespace namespace="mini"/>
+        <include file="$(find-pkg-share lunabot_perception)/launch/lidar.launch"/>
+    </group>
+
+    <!-- Outside the namespace: lid_topic/imu_topic in the yaml are absolute paths. -->
+    <include file="$(find-pkg-share fast_lio)/launch/mapping.launch.py">
+        <arg name="config_file" value="unilidar_l2.yaml"/>
+        <arg name="rviz" value="$(var rviz)"/>
+    </include>
+</launch>

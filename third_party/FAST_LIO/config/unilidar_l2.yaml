@@ -1,0 +1,52 @@
+/**:
+    ros__parameters:
+        feature_extract_enable: false
+        point_filter_num: 1          # velodyne.yaml uses 4; the L2 is already sparse, don't decimate
+        max_iteration: 3
+        filter_size_surf: 0.2        # velodyne.yaml uses 0.5; too coarse for a ~7m arena
+        filter_size_map: 0.2         # velodyne.yaml uses 0.5
+        cube_side_length: 100.0      # velodyne.yaml uses 1000.0
+        runtime_pos_log_enable: false
+        map_file_path: "./test.pcd"
+
+        common:
+            lid_topic:  "/mini/unilidar/cloud"
+            imu_topic:  "/mini/unilidar/imu"
+            time_sync_en: false
+            time_offset_lidar_to_imu: 0.0
+
+        preprocess:
+            lidar_type: 2            # VELO16 (src/preprocess.h: AVIA=1, VELO16=2, OUST64=3, MID360=4)
+                                     # reads the per-point `ring` + `time` fields the Unitree driver fills
+            scan_line: 18            # TODO VERIFY: must equal the number of distinct `ring` values.
+                                     # Check with: ros2 topic echo /mini/unilidar/cloud --field ring
+            scan_rate: 10
+            timestamp_unit: 0        # TODO VERIFY: SEC=0, MS=1, US=2, NS=3 (src/preprocess.h).
+                                     # Unitree's `time` is a float, likely relative seconds -> 0.
+                                     # Wrong value = clouds smear under rotation.
+            blind: 0.3               # velodyne.yaml uses 2.0, which would discard the whole arena
+
+        mapping:
+            acc_cov: 0.1
+            gyr_cov: 0.1
+            b_acc_cov: 0.0001
+            b_gyr_cov: 0.0001
+            fov_degree:    192.0     # L2 wide FOV (work_mode bit0 = 1)
+            det_range:     20.0      # velodyne.yaml uses 100.0
+            extrinsic_est_en:  false
+            # IMU -> lidar extrinsic, hardcoded by the Unitree driver at
+            # third_party/unilidar_sdk2/unitree_lidar_ros2/src/unitree_lidar_ros2/include/unitree_lidar_ros2.h:212
+            extrinsic_T: [ 0.007698, 0.014655, -0.00667 ]
+            extrinsic_R: [ 1., 0., 0.,
+                           0., 1., 0.,
+                           0., 0., 1.]
+
+        publish:
+            path_en:  false
+            scan_publish_en:  true
+            dense_publish_en: true
+            scan_bodyframe_pub_en: true
+
+        pcd_save:
+            pcd_save_en: false       # velodyne.yaml uses true; don't write PCDs on the Jetson
+            interval: -1

@@ -13,7 +13,7 @@ def generate_launch_description():
         output='screen',
         parameters= [
                 
-                {'initialize_type': 1},
+                {'initialize_type': 2},  # 1 = serial, 2 = UDP (L2 is in UDP mode)
                 {'work_mode': 0},
                 {'use_system_timestamp': True},
                 {'range_min': 0.0},

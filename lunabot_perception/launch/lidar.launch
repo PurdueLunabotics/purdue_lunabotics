@@ -2,11 +2,17 @@
 
   <node pkg="unitree_lidar_ros2" exec="unitree_lidar_ros2_node" name="unitree_lidar_ros2_node" output="screen" >
     <param name="initialize_type" value="2"/>
-    <param name="work_mode" value="5"/>
+    <!-- work_mode is a bitfield, see third_party/unilidar_sdk2/README.md:63-72:
+         bit0=1 wide FOV (192deg), bit1=0 3D mode, bit2=0 IMU ENABLED, bit3=0 Ethernet.
+         Was 5 (0b0101), which set bit2 and disabled the IMU in hardware. -->
+    <param name="work_mode" value="1"/>
     <param name="use_system_timestamp" value="true"/>
     <param name="range_min" value="0.0"/>
     <param name="range_max" value="100.0"/>
-    <param name="cloud_scan_num" value="1"/>
+    <!-- Scan slices buffered per published PointCloud2. Was 1, which is fine when the
+         lidar only feeds point_cloud_assembler, but far too sparse for FAST-LIO to
+         register. 18 is the vendor default (launch.py:21, unitree_lidar_sdk.h:25). -->
+    <param name="cloud_scan_num" value="18"/>
     <param name="lidar_port" value="6101"/>
     <param name="lidar_ip" value="192.168.1.62"/>
     <param name="local_port" value="6201"/>
