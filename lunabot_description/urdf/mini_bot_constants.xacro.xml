@@ -24,7 +24,7 @@
     <xacro:property name="cam_front_x" value="0.18939"/>
     <xacro:property name="cam_front_y" value="0.16173"/>
     <xacro:property name="cam_front_z" value="0.52"/>
-    <xacro:property name="cam_front_pitch" value="0.523599"/>
+    <xacro:property name="cam_front_pitch" value="0.69"/>
 
     <xacro:property name="lidar_x" value="0.16939"/>
     <xacro:property name="lidar_y" value="-0.051"/>

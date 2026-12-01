@@ -94,8 +94,6 @@
     <!-- ======= LAUNCH NODES ========= -->
     <!-- ============================== -->
 
-    <node unless="$(var sim)" pkg="rmw_zenoh_cpp" exec="rmw_zenohd" respawn="true"/>
-
     <!-- Launch Teensy Driver -->
     <node if="$(var teensy)" name="teensy_driver" pkg="lunabot_embedded" exec="teensy_driver_node" 
             output="screen" respawn="true">        

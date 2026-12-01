@@ -5,10 +5,10 @@ from launch import LaunchDescription, LaunchContext
 from launch_ros.actions import Node, PushROSNamespace
 
 cameras = [
-    { "serial": "141222070808", "name": "d455_front" },
-    { "serial": "349622073231", "name": "d455_back" },
-    { "serial": "339222072367", "name": "d455_front" },
-    { "serial": "939622074382", "name": "d455_back" },
+    { "serial": "'141222070808'", "name": "d455_front" },
+    { "serial": "'349622073231'", "name": "d455_back" },
+    { "serial": "'339222072367'", "name": "d455_front" },
+    { "serial": "'939622074382'", "name": "d455_back" },
 ]
 
 def get_options(context: LaunchContext, name: str, main: str, mini: str):
@@ -56,7 +56,7 @@ def launch_setup(context: LaunchContext):
         ))
 
     if pointcloud:
-        remappings = [(f"cloud{idx+1}", f"{ns_leading(ns)}/{camera["name"]}/points") for idx, camera in enumerate(cameras)]
+        remappings = [(f"cloud{idx+1}", f"{ns_leading(ns)}/{camera["name"]}/points") for idx, camera in enumerate(camera_list_full)]
         remappings.append(("combined_cloud", "depth_combined_cloud"))
         launch_description.append(
             GroupAction(
@@ -69,7 +69,7 @@ def launch_setup(context: LaunchContext):
                         respawn=True,
                         remappings=remappings,
                         parameters=[{
-                            "count": 2,
+                            "count": len(camera_list_full),
                             "xyz_output": True,
                             "approx_sync": True,
                             "fixed_frame_id": f"{ns_trailing(ns)}base_link"
