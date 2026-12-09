@@ -108,7 +108,7 @@ public:
    * @brief Get the optimal trajectory for a cycle for visualization
    * @return Optimal trajectory
    */
-  xt::xtensor<float, 2> getOptimizedTrajectory();
+  models::Trajectories getOptimizedTrajectory();
 
   /**
    * @brief Set the maximum speed based on the speed limits callback

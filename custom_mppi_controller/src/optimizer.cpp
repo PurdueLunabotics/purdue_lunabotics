@@ -266,8 +266,7 @@ void Optimizer::applyControlSequenceConstraints()
   motion_model_->applyConstraints(control_sequence_);
 }
 
-void Optimizer::updateStateVelocities(
-  models::MPPIState & state) const
+void Optimizer::updateStateVelocities(models::MPPIState & state) const
 {
   updateInitialStateVelocities(state);
   propagateStateVelocitiesFromInitials(state);
@@ -281,33 +280,7 @@ void Optimizer::updateInitialStateVelocities(models::MPPIState & state) const
 
 void Optimizer::propagateStateVelocitiesFromInitials(models::MPPIState & state) const
 {
-  motion_model_->predict(state);
-}
-
-void Optimizer::integrateStateVelocities(xt::xtensor<float, 2> & trajectory,
-                                         const xt::xtensor<float, 2> & sequence) const
-{
-  float initial_yaw = static_cast<float>(tf2::getYaw(state_.pose.pose.orientation));
-
-  const auto vx = xt::view(sequence, xt::all(), 0);
-  const auto wz = xt::view(sequence, xt::all(), 1);
-
-  auto traj_x = xt::view(trajectory, xt::all(), 0);
-  auto traj_y = xt::view(trajectory, xt::all(), 1);
-  auto traj_yaws = xt::view(trajectory, xt::all(), 2);
-
-  xt::noalias(traj_yaws) = xt::cumsum(wz * settings_.model_dt, 0) + initial_yaw;
-
-  auto yaw_cos = xt::roll(xt::eval(xt::cos(traj_yaws)), 1);
-  auto yaw_sin = xt::roll(xt::eval(xt::sin(traj_yaws)), 1);
-  xt::view(yaw_cos, 0) = cosf(initial_yaw);
-  xt::view(yaw_sin, 0) = sinf(initial_yaw);
-
-  auto && dx = xt::eval(vx * yaw_cos);
-  auto && dy = xt::eval(vx * yaw_sin);
-
-  xt::noalias(traj_x) = state_.pose.pose.position.x + xt::cumsum(dx * settings_.model_dt, 0);
-  xt::noalias(traj_y) = state_.pose.pose.position.y + xt::cumsum(dy * settings_.model_dt, 0);
+  motion_model_->predictVelocitiesFromControl(state);
 }
 
 void Optimizer::integrateStateVelocities(models::Trajectories & trajectories,
@@ -315,31 +288,48 @@ void Optimizer::integrateStateVelocities(models::Trajectories & trajectories,
 {
   const float initial_yaw = static_cast<float>(tf2::getYaw(state.pose.pose.orientation));
 
-  xt::noalias(xt::view(trajectories.trajectories, xt::all(), xt::all(), 2)) = xt::cumsum(state.wz * settings_.model_dt, {1}) + initial_yaw;
+  for (unsigned int batch = 0; batch < trajectories.trajectories.shape(0); batch++) {
 
-  auto yaw_cos = xt::roll(xt::eval(xt::cos(xt::view(trajectories.trajectories, xt::all(), xt::all(), 2))), 1, 1);
-  auto yaw_sin = xt::roll(xt::eval(xt::sin(xt::view(trajectories.trajectories, xt::all(), xt::all(), 2))), 1, 1);
-  xt::view(yaw_cos, xt::all(), 0) = cosf(initial_yaw);
-  xt::view(yaw_sin, xt::all(), 0) = sinf(initial_yaw);
+    { // prevent shadowing of dx,dy variables
+      float dx = state.vx(batch, 0) * cosf(initial_yaw);
+      float dy = state.vx(batch, 0) * sinf(initial_yaw);
 
-  auto && dx = xt::eval(state.vx * yaw_cos);
-  auto && dy = xt::eval(state.vx * yaw_sin);
+      trajectories.trajectories(batch, 0, 0) = state.pose.pose.position.x + dx * settings_.model_dt;
+      trajectories.trajectories(batch, 0, 1) = state.pose.pose.position.y + dy * settings_.model_dt;
+      trajectories.trajectories(batch, 0, 2) = initial_yaw + state.wz(batch, 0) * settings_.model_dt;
+    }
 
+    for (unsigned int timestep = 1; timestep < trajectories.trajectories.shape(1); timestep++) {
+      float prev_yaw = trajectories.trajectories(batch, timestep-1, 2);
+      float dx = state.vx(batch, timestep) * cosf(prev_yaw);
+      float dy = state.vx(batch, timestep) * sinf(prev_yaw);
 
-  xt::noalias(xt::view(trajectories.trajectories, xt::all(), xt::all(), 0)) = state.pose.pose.position.x + xt::cumsum(dx * settings_.model_dt, {1});
-  xt::noalias(xt::view(trajectories.trajectories, xt::all(), xt::all(), 1)) = state.pose.pose.position.y + xt::cumsum(dy * settings_.model_dt, {1});
+      trajectories.trajectories(batch, timestep, 0) = trajectories.trajectories(batch, timestep-1, 0) + dx * settings_.model_dt;
+      trajectories.trajectories(batch, timestep, 1) = trajectories.trajectories(batch, timestep-1, 1) + dy * settings_.model_dt;
+      trajectories.trajectories(batch, timestep, 2) = prev_yaw + state.wz(batch, timestep) * settings_.model_dt;
+
+    }
+  }
+
 }
 
-xt::xtensor<float, 2> Optimizer::getOptimizedTrajectory()
+models::Trajectories Optimizer::getOptimizedTrajectory()
 {
-  auto && sequence = xt::xtensor<float, 2>::from_shape({settings_.time_steps, 2u});
-  auto && trajectories = xt::xtensor<float, 2>::from_shape({settings_.time_steps, 3});
+  models::Trajectories trajectory;
+  trajectory.reset(1, settings_.time_steps);
 
-  xt::noalias(xt::view(sequence, xt::all(), 0)) = control_sequence_.vx;
-  xt::noalias(xt::view(sequence, xt::all(), 1)) = control_sequence_.wz;
+  models::MPPIState tmpState;
+  tmpState.reset(1, settings_.time_steps);
 
-  integrateStateVelocities(trajectories, sequence);
-  return std::move(trajectories);
+  tmpState.pose = state_.pose;
+  tmpState.speed = state_.speed;
+
+  xt::noalias(xt::view(tmpState.vx, 0, xt::all())) = control_sequence_.vx;
+  xt::noalias(xt::view(tmpState.wz, 0, xt::all())) = control_sequence_.wz;
+
+  integrateStateVelocities(trajectory, tmpState);
+
+  return trajectory;
 }
 
 void Optimizer::updateControlSequence()
@@ -361,8 +351,7 @@ void Optimizer::updateControlSequence()
   applyControlSequenceConstraints();
 }
 
-geometry_msgs::msg::TwistStamped Optimizer::getControlFromSequenceAsTwist(
-  const builtin_interfaces::msg::Time & stamp)
+geometry_msgs::msg::TwistStamped Optimizer::getControlFromSequenceAsTwist(const builtin_interfaces::msg::Time & stamp)
 {
   unsigned int offset = settings_.shift_control_sequence ? 1 : 0;
 

@@ -49,23 +49,56 @@ void CustomCritic::score(CriticData & data)
 
   data.costs += (xt::sum(xt::hypot(traj_x - goal_x, traj_y - goal_y),{1}, immediate) * weight_);
 
+  for (unsigned int trajIndex = 0; trajIndex < data.trajectories.trajectories.shape(0); trajIndex++) {
 
-  for (unsigned int i = 0; i < data.trajectories.trajectories.shape(0); i++) {
-    for (unsigned int j = 0; j < data.trajectories.trajectories.shape(1); j++) {
+    // score all positions along time
+    for (unsigned int timestep = 0; timestep < data.trajectories.trajectories.shape(1); timestep++) {
 
-      float trajX = data.trajectories.trajectories(i, j, 0);
-      float trajY = data.trajectories.trajectories(i, j, 1);
-      float yaw = data.trajectories.trajectories(i, j, 2);
+      float trajX = data.trajectories.trajectories(trajIndex, timestep, 0);
+      float trajY = data.trajectories.trajectories(trajIndex, timestep, 1);
+      float yaw = data.trajectories.trajectories(trajIndex, timestep, 2);
+
+      // int closestIndex = 0;
+      // float minDist = 999999999;
+
+      // int len = data.path.x.shape(0);
+      // for (int i = 0; i < len; i++) {
+      //   float pathX = data.path.x(i);
+      //   float pathY = data.path.y(i);
+
+      //   float dist = std::sqrt(std::pow(pathX-trajX, 2) + std::pow(pathY-trajY, 2));
+      //   if (dist < minDist) {
+      //     minDist = dist;
+      //     // closestIndex = i;
+      //   }
+      // }
+      
+      // while (distToPathPoint < 0.5) {
+      //   pathIndex++;
+      //   if (pathIndex >= data.path.x.shape(0)) {
+      //     pathIndex = data.path.x.shape(0) - 1;
+      //     break;
+      //   }
+      // data.costs(trajIndex) += minDist;
+
+      // float distToGoal = std::sqrt(std::pow(goal_x-trajX, 2) + std::pow(goal_y-trajY, 2));
+      // data.costs(trajIndex) += distToGoal * 0.5;
+
+      //   targetX = data.path.x(pathIndex);
+      //   targetY = data.path.y(pathIndex);
+      //   distToPathPoint = std::sqrt(std::pow(trajX-targetX, 2) + std::pow(trajY-targetY, 2));
+      // }
 
       float targetAngle = std::atan2(goal_y - trajY, goal_x - trajX);
 
       float angularDiff = 1.0 - std::cos(targetAngle - yaw);
-      float distToGoal = (std::sqrt(std::pow(trajX-goal_x, 2) + std::pow(trajY-goal_y, 2)));
+      float distToGoal = std::sqrt(std::pow(trajX-goal_x, 2) + std::pow(trajY-goal_y, 2));
       if (angularDiff < 0.1 || distToGoal < 0.1) {
         angularDiff = 0;
       }
 
-      data.costs(i) += angularDiff * 10.0;
+      data.costs(trajIndex) += angularDiff * 10.0;
+
 
     }
   }

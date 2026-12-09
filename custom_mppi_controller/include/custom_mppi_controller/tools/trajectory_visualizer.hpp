@@ -80,7 +80,7 @@ public:
     * @param trajectory Optimal trajectory, an array of shape (timesteps, 3), with columns x,y,yaw
     */
   void addTrajectory(
-    const xt::xtensor<float, 2> & trajectory, const std::string & marker_namespace,
+    const models::Trajectories trajectory, const std::string & marker_namespace,
     const builtin_interfaces::msg::Time & cmd_stamp);
 
   /**

@@ -62,7 +62,7 @@ void TrajectoryVisualizer::on_deactivate()
   optimal_path_pub_->on_deactivate();
 }
 
-void TrajectoryVisualizer::addTrajectory(const xt::xtensor<float, 2>& trajectory, const std::string& marker_namespace, const builtin_interfaces::msg::Time& cmd_stamp)
+void TrajectoryVisualizer::addTrajectory(const models::Trajectories trajectory, const std::string& marker_namespace, const builtin_interfaces::msg::Time& cmd_stamp)
 {
   if (optimal_path_pub_->get_subscription_count() == 0 &&
       trajectories_publisher_->get_subscription_count() == 0)
@@ -70,17 +70,17 @@ void TrajectoryVisualizer::addTrajectory(const xt::xtensor<float, 2>& trajectory
     return;
   }
  
-  auto & size = trajectory.shape()[0];
-  if (!size) {
+  auto& time_steps = trajectory.trajectories.shape()[1];
+  if (time_steps == 0) {
     return;
   }
 
   auto add_marker = [&](auto i) {
-      float component = static_cast<float>(i) / static_cast<float>(size);
+      float component = static_cast<float>(i) / static_cast<float>(time_steps);
 
-      auto pose = utils::createPose(trajectory(i, 0), trajectory(i, 1), 0.06);
+      auto pose = utils::createPose(trajectory.trajectories(0, i, 0), trajectory.trajectories(0, i, 1), 0.06);
       auto scale =
-        i != size - 1 ?
+        i != time_steps - 1 ?
         utils::createScale(0.03, 0.03, 0.07) :
         utils::createScale(0.07, 0.07, 0.09);
       auto color = utils::createColor(0, component, component, 1);
@@ -93,7 +93,7 @@ void TrajectoryVisualizer::addTrajectory(const xt::xtensor<float, 2>& trajectory
       pose_stamped.pose = pose;
 
       tf2::Quaternion quaternion_tf2;
-      quaternion_tf2.setRPY(0., 0., trajectory(i, 2));
+      quaternion_tf2.setRPY(0., 0., trajectory.trajectories(0, i, 2));
       pose_stamped.pose.orientation = tf2::toMsg(quaternion_tf2);
 
       optimal_path_->poses.push_back(pose_stamped);
@@ -101,7 +101,7 @@ void TrajectoryVisualizer::addTrajectory(const xt::xtensor<float, 2>& trajectory
 
   optimal_path_->header.stamp = cmd_stamp;
   optimal_path_->header.frame_id = frame_id_;
-  for (size_t i = 0; i < size; i++) {
+  for (size_t i = 0; i < time_steps; i++) {
     add_marker(i);
   }
 }
