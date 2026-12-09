@@ -1,5 +1,10 @@
 <launch>
 
+  <!-- point_cloud_assembler needs the full robot TF tree (mini/odom <- mini/lidar_link)
+       and rtabmap's odometry. Set false for standalone lidar bringup that has neither,
+       otherwise it spams "Could not transform all clouds! Resetting". -->
+  <arg name="assembler" default="true"/>
+
   <node pkg="unitree_lidar_ros2" exec="unitree_lidar_ros2_node" name="unitree_lidar_ros2_node" output="screen" >
     <param name="initialize_type" value="2"/>
     <!-- work_mode is a bitfield, see third_party/unilidar_sdk2/README.md:63-72:
@@ -25,7 +30,7 @@
 
   <!-- <include file="$(find-pkg-share unitree_lidar_ros2)/launch/launch.py"/> -->
   <!-- Assemble pointclouds over time-->
-    <node pkg="rtabmap_util" exec='point_cloud_assembler' name="point_cloud_assembler" respawn="true" output="log">
+    <node if="$(var assembler)" pkg="rtabmap_util" exec='point_cloud_assembler' name="point_cloud_assembler" respawn="true" output="log">
       <remap from="cloud" to="unilidar/cloud"/>
       <remap from="odom" to="/mini/rtabmap/odom"/>
       <remap from="assembled_cloud" to="lidar_assembled_cloud"/>  

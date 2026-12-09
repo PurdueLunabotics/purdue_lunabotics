@@ -14,6 +14,13 @@
   The 'mini' namespace is pushed so topics land on /mini/unilidar/{cloud,imu}, matching
   both the yaml and what robot.launch produces on the real robot.
 
+  Starts foxglove_bridge for convenience: connect a client to ws://<this-machine>:8765
+  and set the 3D panel display frame to camera_init (NOT body, or accumulated clouds
+  collapse onto the current pose). Disable with foxglove:=false if you already run the
+  bridge elsewhere, e.g. lunabot_bringup computer.launch foxglove:=true. This is
+  deliberately only here and not in lidar.launch, which robot.launch shares.
+  For FAST-LIO's own RViz config instead, pass rviz:=true.
+
   What to look for:
     - /mini/unilidar/imu publishing at all   -> work_mode bit2 is clear (IMU enabled)
     - clouds of a few thousand points        -> cloud_scan_num is taking effect
@@ -21,16 +28,36 @@
     - clouds not smearing when you rotate    -> timestamp_unit is correct
 -->
 <launch>
-    <arg name="rviz" default="true"/>
+    <arg name="rviz" default="false"/>
+    <arg name="foxglove" default="true"/>
+    <arg name="foxglove_port" default="8765"/>
 
     <group>
         <push_ros_namespace namespace="mini"/>
-        <include file="$(find-pkg-share lunabot_perception)/launch/lidar.launch"/>
+        <!-- No robot_state_publisher / rtabmap here, so there is no mini/odom and no
+             mini/lidar_link transform for point_cloud_assembler to use. -->
+        <include file="$(find-pkg-share lunabot_perception)/launch/lidar.launch">
+            <arg name="assembler" value="false"/>
+        </include>
     </group>
+
+    <!-- Hang the sensor frames off FAST-LIO's tree so Foxglove sees ONE connected tree
+         (camera_init -> body -> sensor frames) instead of three disconnected islands.
+         FAST-LIO's 'body' IS the IMU frame, so body->unilidar_imu is identity, and
+         body->lidar_link is the extrinsic_T from config/unilidar_l2.yaml. -->
+    <node pkg="tf2_ros" exec="static_transform_publisher" name="body_to_unilidar_imu"
+          args="--frame-id body --child-frame-id mini/unilidar_imu"/>
+    <node pkg="tf2_ros" exec="static_transform_publisher" name="body_to_lidar_link"
+          args="--x 0.007698 --y 0.014655 --z -0.00667
+                --frame-id body --child-frame-id mini/lidar_link"/>
 
     <!-- Outside the namespace: lid_topic/imu_topic in the yaml are absolute paths. -->
     <include file="$(find-pkg-share fast_lio)/launch/mapping.launch.py">
         <arg name="config_file" value="unilidar_l2.yaml"/>
         <arg name="rviz" value="$(var rviz)"/>
+    </include>
+
+    <include if="$(var foxglove)" file="$(find-pkg-share foxglove_bridge)/launch/foxglove_bridge_launch.xml">
+        <arg name="port" value="$(var foxglove_port)"/>
     </include>
 </launch>
