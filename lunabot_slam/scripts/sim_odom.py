@@ -17,7 +17,7 @@ class SimOdom(Node):
             self.ns = self.ns + '/';
 
         self.odom_listener = self.create_subscription(PoseStamped, "simulation/odom", self.__odom_callback, 10)
-        self.odom_publisher = self.create_publisher(Odometry, "rtabmap/odom", 1)
+        self.odom_publisher = self.create_publisher(Odometry, "odom", 1)
         self.broadcaster = TransformBroadcaster(self)
 
     def __odom_callback(self, msg: PoseStamped):
