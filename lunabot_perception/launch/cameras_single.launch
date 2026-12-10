@@ -53,8 +53,8 @@
         </include>
 
         <node pkg="rtabmap_util" exec='point_cloud_xyz' name="point_cloud_xyz" respawn="true" if="$(var depth)">
-            <remap from="depth/camera_info"             to="camera/aligned_depth_to_color/camera_info" />
-            <remap from="depth/image"                   to="camera/aligned_depth_to_color/image_raw" />
+            <remap from="depth/camera_info"             to="camera/depth/camera_info" />
+            <remap from="depth/image"                   to="camera/depth/image_rect_raw" />
             <remap from="cloud"                         to="points" /> <!-- output-->
 
             <param name="decimation"                    value="4"/>
