@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <launch>
-  <node_container pkg="rclcpp_components" exec="component_container" name="usb_front" namespace="usb_front" output="screen" launch-prefix="samply record">
+  <node_container pkg="rclcpp_components" exec="component_container" name="usb_front" namespace="usb_front" output="screen">
     <composable_node pkg="usb_cam" plugin="usb_cam::UsbCamNode" name="cam" namespace="usb_front">
       <param name="video_device" value="/dev/video0"/>
       <param name="image_width" value="640"/>
