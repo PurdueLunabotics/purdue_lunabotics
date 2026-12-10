@@ -8,10 +8,12 @@ static std::vector<unsigned char> row_swap_buf;
 // very heavily inspired by https://github.com/ros-controls/mujoco_ros2_control
 
 Camera::Camera(std::string name, std::string frame_id, std::string topic_name, rclcpp::Node* node, mjModel *model) {
-    rgb_camera_info_pub = node->create_publisher<sensor_msgs::msg::CameraInfo>("/" + topic_name + "/color/camera_info", 10);
-    depth_camera_info_pub = node->create_publisher<sensor_msgs::msg::CameraInfo>("/" + topic_name + "/aligned_depth_to_color/camera_info", 10);
-    depth_camera_pub = node->create_publisher<sensor_msgs::msg::Image>("/" + topic_name + "/aligned_depth_to_color/image_raw", 10);
-    rgb_camera_pub = node->create_publisher<sensor_msgs::msg::Image>("/" + topic_name + "/color/image_raw", 10);
+    rgb_camera_info_pub = node->create_publisher<sensor_msgs::msg::CameraInfo>("/" + topic_name + "/camera/color/camera_info", 10);
+    aligned_depth_camera_info_pub = node->create_publisher<sensor_msgs::msg::CameraInfo>("/" + topic_name + "/camera/aligned_depth_to_color/camera_info", 10);
+    aligned_depth_camera_pub = node->create_publisher<sensor_msgs::msg::Image>("/" + topic_name + "/camera/aligned_depth_to_color/image_raw", 10);
+    depth_camera_info_pub = node->create_publisher<sensor_msgs::msg::CameraInfo>("/" + topic_name + "/camera/depth/camera_info", 10);
+    depth_camera_pub = node->create_publisher<sensor_msgs::msg::Image>("/" + topic_name + "/camera/depth/image_rect_raw", 10);
+    rgb_camera_pub = node->create_publisher<sensor_msgs::msg::Image>("/" + topic_name + "/camera/color/image_raw", 10);
 
     for (int i = 0; i < model->ncam; i++) {
         const char *cam_name = &model->names[model->name_camadr[i]];
@@ -96,6 +98,8 @@ void Camera::render(mjModel *model, mjData *data, mjvOption *opt, mjvScene *scn,
     rgb_camera_info_pub->publish(cam_info);
     depth_camera_pub->publish(depth_img);
     depth_camera_info_pub->publish(cam_info);
+    aligned_depth_camera_pub->publish(depth_img);
+    aligned_depth_camera_info_pub->publish(cam_info);
 }
 
 uint32_t Camera::width() const {

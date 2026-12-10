@@ -15,7 +15,7 @@ def launch_setup(context: LaunchContext):
     camera_list = LaunchConfiguration("camera_list").perform(context).split(",")
     profile = LaunchConfiguration("profile").perform(context)
 
-    ns = LaunchConfiguration("ros_namespace", default="").perform(context)
+    tf_prefix = LaunchConfiguration("tf_prefix").perform(context)
 
     sim = LaunchConfiguration("sim")
     pointcloud = bool(LaunchConfiguration("pointcloud").perform(context))
@@ -31,7 +31,7 @@ def launch_setup(context: LaunchContext):
                 "camera_name": str(camera["name"]),
                 "serial_no": f"'{camera["serial"]}'",
                 "profile": profile,
-                "tf_prefix": ns,
+                "tf_prefix": tf_prefix,
                 "sim": sim,
                 "infra": str(camera["infra"]).lower(),
                 "color": str(camera["color"]).lower(),
@@ -57,7 +57,7 @@ def launch_setup(context: LaunchContext):
                             "count": len(camera_list_full),
                             "xyz_output": True,
                             "approx_sync": True,
-                            "fixed_frame_id": f"{ns}base_link"
+                            "fixed_frame_id": f"{tf_prefix}base_link"
                         }],
                     )
                 ]
@@ -72,5 +72,6 @@ def generate_launch_description():
         DeclareLaunchArgument("camera_list", default_value="1,2,3"),
         DeclareLaunchArgument("sim", default_value="false"),
         DeclareLaunchArgument("pointcloud", default_value="true"),
+        DeclareLaunchArgument("tf_prefix", default_value=""),
         OpaqueFunction(function=launch_setup),
     ])

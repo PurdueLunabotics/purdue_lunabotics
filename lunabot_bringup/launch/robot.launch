@@ -59,32 +59,15 @@
     <let name="cam_3_name"              value="d455_front"/>
     <let name="cam_4_name"              value="d455_back"/>
     <!-- Main -->
-    <arg name="cams"                    default="'12'"      if="$(eval '$(var robot_num) == 0')"/> <!-- Camera numbers -->
+    <arg name="cams"                    default="1,2"      if="$(eval '$(var robot_num) == 0')"/> <!-- Camera numbers -->
     <arg name="odom_cam_name"           default="$(var cam_1_name)"  if="$(eval '$(var robot_num) == 0')"/>
 
     <!-- Mini -->
-    <arg name="cams"                    default="'34'"      if="$(eval '$(var robot_num) == 1')"/> <!-- Camera numbers -->
+    <arg name="cams"                    default="3,4"      if="$(eval '$(var robot_num) == 1')"/> <!-- Camera numbers -->
     <arg name="odom_cam_name"           default="$(var cam_3_name)"  if="$(eval '$(var robot_num) == 1')"/>
     <arg name="mapping_cam_name"           default="$(var cam_4_name)"  if="$(eval '$(var robot_num) == 1')"/>
 
-    <let name="cam_1_topic"             value="$(var /ns)/$(var cam_1_name)/color/image_raw $(var /ns)/$(var cam_1_name)/depth/image_raw "
-        if="$(eval '\'1\' in $(var cams)')"/>
-    <let name="cam_1_topic"             value="" 
-        unless="$(eval '\'1\' in $(var cams)')"/>
-    <let name="cam_2_topic"             value="$(var /ns)/$(var cam_2_name)/color/image_raw $(var /ns)/$(var cam_2_name)/depth/image_raw "
-        if="$(eval '\'2\' in $(var cams)')"/>
-    <let name="cam_2_topic"             value="" 
-        unless="$(eval '\'2\' in $(var cams)')"/>
-    <let name="cam_3_topic"             value="$(var /ns)/$(var cam_3_name)/color/image_raw $(var /ns)/$(var cam_3_name)/depth/image_raw "
-        if="$(eval '\'3\' in $(var cams)')"/>
-    <let name="cam_3_topic"             value="" 
-        unless="$(eval '\'3\' in $(var cams)')"/>
-    <let name="cam_4_topic"             value="$(var /ns)/$(var cam_4_name)/color/image_raw $(var /ns)/$(var cam_4_name)/depth/image_raw "
-        if="$(eval '\'4\' in $(var cams)')"/>
-    <let name="cam_4_topic"             value="" 
-        unless="$(eval '\'4\' in $(var cams)')"/>
-
-    <arg name="pointcloud"        unless="$(var lidar)"        default="$(eval 'len($(var cams)) > 1')" />
+    <arg name="pointcloud"        unless="$(var lidar)"        default="true" />
     <arg name="pointcloud"        if="$(var lidar)"        default="false" />
 
     <!-- Record Args -->
@@ -114,9 +97,8 @@
 
     <!-- Launch Cameras -->
     <include if="$(var cameras)" file="$(find-pkg-share lunabot_perception)/launch/cameras.launch.py">
-        <arg name="ns" value="$(var ns)"/>
+        <arg name="tf_prefix" value="$(var ns/)"/>
         <arg name="sim" value="$(var sim)"/>
-        <arg name="lidar" value="$(var lidar)"/>
         <arg name="robot_num" value="$(var robot_num)" />
     </include>
 
@@ -185,7 +167,7 @@
         </node> 
 
         
-        <let if="$(var pointcloud)" name="temp_cloud" value="$(var /ns)/pointcloud/depth_combined_cloud"/>
+        <let if="$(var pointcloud)" name="temp_cloud" value="$(var /ns)/depth_combined_cloud"/>
         <let unless="$(var pointcloud)" name="temp_cloud" value="$(var /ns)/$(var mapping_cam_name)/points"/>
 
         <!-- <node name="crater_generation_node" pkg="lunabot_perception" exec="crater_generation.py" respawn="true"> -->
@@ -232,9 +214,9 @@
             <param name="Odom/Holonomic" value="'false'"/> <!-- Not holonomic (stafe) robot -->
             <param name="Rtabmap/ImagesAlreadyRectified" value="'false'"/> <!-- Rtabmap should rectify the image -->
 
-            <remap from="depth/image"         to="$(var /ns)/$(var odom_cam_name)/aligned_depth_to_color/image_raw"/>
-            <remap from="rgb/image"           to="$(var /ns)/$(var odom_cam_name)/color/image_raw"/>
-            <remap from="rgb/camera_info"     to="$(var /ns)/$(var odom_cam_name)/color/camera_info"/>
+            <remap from="depth/image"         to="$(var /ns)/$(var odom_cam_name)/camera/aligned_depth_to_color/image_raw"/>
+            <remap from="rgb/image"           to="$(var /ns)/$(var odom_cam_name)/camera/color/image_raw"/>
+            <remap from="rgb/camera_info"     to="$(var /ns)/$(var odom_cam_name)/camera/color/camera_info"/>
 
         </node>
 
@@ -259,10 +241,10 @@
             <remap from="scan_cloud"              to="$(var scan_cloud)"/>
 
 
-            <remap from="depth/image"             to="$(var /ns)/$(var odom_cam_name)/aligned_depth_to_color/image_raw"/>
-            <remap from="rgb/image"               to="$(var /ns)/$(var odom_cam_name)/color/image_raw"/>
+            <remap from="depth/image"             to="$(var /ns)/$(var odom_cam_name)/camera/aligned_depth_to_color/image_raw"/>
+            <remap from="rgb/image"               to="$(var /ns)/$(var odom_cam_name)/camera/color/image_raw"/>
 
-            <remap from="rgb/camera_info"         to="$(var /ns)/$(var odom_cam_name)/color/camera_info"/>
+            <remap from="rgb/camera_info"         to="$(var /ns)/$(var odom_cam_name)/camera/color/camera_info"/>
 
             <param name="sync_queue_size"         value="100"/>
             <param name="queue_size"         value="100"/>
