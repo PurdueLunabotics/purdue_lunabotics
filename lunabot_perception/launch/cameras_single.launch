@@ -5,6 +5,7 @@
     <arg name="tf_prefix" />
     <arg name="sim" default="false" />
     <arg name="profile" default="640x480x15"/>
+    <arg name="imu" />
 
     <group>
         <include file="$(find-pkg-share realsense2_camera)/launch/rs_launch.py" unless="$(var sim)">
@@ -40,6 +41,10 @@
             <arg name="tf_prefix"                     value="$(var tf_prefix)"/>
 
             <arg name="clip_distance"                 value="-1.0"/>
+
+            <param name="enable_gyro"                 value="$(var imu)"/>
+            <param name="enable_accel"                 value="$(var imu)"/>
+            <param name="unite_imu_method"                 value="2"/>
         </include>
 
         <push_ros_namespace namespace="$(var camera_name)"/>
@@ -59,6 +64,13 @@
             <param name="voxel_size"                    value=".01"/>
             <param name="noise_filter_radius"           value=".1"/>
             <param name="max_depth"                     value="2.0"/>
+        </node>
+
+        <node pkg="imu_filter_madgwick" exec='imu_filter_madgwick_node' respawn="true" if="$(var imu)">
+            <remap from="imu/data_raw" to="camera/imu" />
+            <remap from="imu/data" to="imu" />
+            <param name="use_mag"                     value="false"/>
+            <param name="publish_tf"                    value="false"/>
         </node>
     </group>
 </launch>
