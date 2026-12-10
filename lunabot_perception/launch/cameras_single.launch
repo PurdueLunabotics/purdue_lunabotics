@@ -45,6 +45,9 @@
             <param name="clip_distance"                 value="-1.0"/>
         </node>
 
+        <node pkg="lunabot_perception" exec='realsense_filter' respawn="true" unless="$(var sim)" namespace="camera">
+        </node>
+
         <include file="$(find-pkg-share lunabot_perception)/launch/apriltag.launch">
             <arg name="camera_frame"                    value="$(var tf_prefix)$(var camera_name)_link" />
             <arg name="camera_topic"                    value="camera/color/image_raw"/>
