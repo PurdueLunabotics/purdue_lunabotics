@@ -1,16 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <launch>
   <include file="$(find-pkg-share lunabot_perception)/launch/cameras.launch.py">
-    <arg name="camera_list" value="3"/>
+    <arg name="camera_list" value="4"/>
   </include>
 
   <include file="$(find-pkg-share rtabmap_launch)/launch/rtabmap.launch.py">
-    <arg name="frame_id" value="left_link"/>
-    <arg name="rgb_topic" value="/left/camera/infra1/image_rect_raw_filtered"/>
-    <arg name="depth_topic" value="/left/camera/depth/image_rect_raw_filtered"/>
-    <arg name="camera_info_topic" value="/left/camera/camera_info"/>
-    <arg name="imu_topic" value="/left/imu"/>
+    <arg name="frame_id" value="d455_back_link"/>
+    <arg name="rgb_topic" value="/d455_back/camera/infra1/image_rect_raw_filtered"/>
+    <arg name="depth_topic" value="/d455_back/camera/depth/image_rect_raw_filtered"/>
+    <arg name="camera_info_topic" value="/d455_back/camera/camera_info"/>
+    <arg name="imu_topic" value="/d455_back/imu"/>
     <arg name="rtabmap_args" value="--delete_db_on_start"/>
     <arg name="approx_sync" value="true"/>
+    <arg name="wait_imu_to_init" value="true"/>
   </include>
 </launch>

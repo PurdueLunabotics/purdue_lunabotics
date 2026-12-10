@@ -43,6 +43,8 @@
             <param name="tf_prefix"                     value="$(var tf_prefix)"/>
 
             <param name="clip_distance"                 value="-1.0"/>
+
+            <param name="depth_module.emitter_on_off"                 value="true"/>
         </node>
 
         <node pkg="lunabot_perception" exec='realsense_filter' respawn="true" unless="$(var sim)" namespace="camera">
