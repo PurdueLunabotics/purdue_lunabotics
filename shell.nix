@@ -94,5 +94,7 @@ pkgs.mkShell {
       pkgs.wayland
       pkgs.libxkbcommon
     ]}:$LD_LIBRARY_PATH
+    export QT_PLUGIN_PATH="${pkgs.qt5.qtbase.bin}/${pkgs.qt5.qtbase.qtPluginPrefix}"
+    export QT_QPA_PLATFORM_PLUGIN_PATH="$QT_PLUGIN_PATH/platforms"
   '' + extraShellHook;
 }
