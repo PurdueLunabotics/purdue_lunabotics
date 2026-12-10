@@ -121,7 +121,7 @@
   </link>
 
   <joint name="d455_back_joint" type="fixed">
-    <origin rpy="0 0 ${pi}" xyz="${cam_back_x} ${cam_back_y} ${cam_back_z}"/>
+    <origin rpy="${pi} 0 ${pi}" xyz="${cam_back_x} ${cam_back_y} ${cam_back_z}"/>
     <parent link="base_link"/>
     <child link="d455_back_link"/>
     <axis xyz="0 0 1"/>

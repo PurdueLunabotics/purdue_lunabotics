@@ -95,8 +95,6 @@
     <!-- ======= LAUNCH NODES ========= -->
     <!-- ============================== -->
 
-    <node unless="$(var sim)" pkg="rmw_zenoh_cpp" exec="rmw_zenohd" respawn="true"/>
-
     <!-- Launch Teensy Driver -->
     <node if="$(var teensy)" name="teensy_driver" pkg="lunabot_embedded" exec="teensy_driver_node" 
             output="screen" respawn="true">        
@@ -116,7 +114,7 @@
     </include>
 
     <!-- Launch Cameras -->
-    <include if="$(var cameras)" file="$(find-pkg-share lunabot_perception)/launch/cameras.launch">
+    <include if="$(var cameras)" file="$(find-pkg-share lunabot_perception)/launch/cameras.launch.py">
         <arg name="ns" value="$(var ns)"/>
         <arg name="sim" value="$(var sim)"/>
         <arg name="lidar" value="$(var lidar)"/>
@@ -326,9 +324,25 @@
           <param name="use_sim_time" value="$(var sim)"/>
         </node>
 
+        <node name="controller_server" pkg="nav2_controller" exec="controller_server" output="screen" respawn="true">
+            <param from="$(find-pkg-share lunabot_config)/config/planner.yml"/>
+        </node>
+
+        <node name="behavior_server" pkg="nav2_behaviors" exec="behavior_server" output="screen" respawn="true" > 
+            <param from="$(find-pkg-share lunabot_config)/config/planner.yml"/>
+        </node>
+
+        <node name="bt_navigator" pkg="nav2_bt_navigator" exec="bt_navigator" output="screen" respawn="true">
+            <param from="$(find-pkg-share lunabot_config)/config/planner.yml"/>
+        </node>
+
+        
+        <node pkg="lunabot_control" exec="click_to_move_node" output="screen" respawn="true" />
+
+
         <node name="lifecycle" pkg="nav2_lifecycle_manager" exec="lifecycle_manager" output="screen">
           <param name="autostart" value="true"/>
-          <param name="node_names" value="planner_server" value-sep=";"/>
+          <param name="node_names" value="planner_server;controller_server;behavior_server;bt_navigator" value-sep=";"/>
           <param name="use_sim_time" value="$(var sim)"/>
         </node>
 
