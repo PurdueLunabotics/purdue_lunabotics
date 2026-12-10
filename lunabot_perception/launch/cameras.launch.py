@@ -1,3 +1,4 @@
+from sitecustomize import executable
 from launch_ros.substitutions import FindPackageShare
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch.actions import OpaqueFunction, IncludeLaunchDescription, DeclareLaunchArgument, GroupAction
@@ -21,6 +22,7 @@ def launch_setup(context: LaunchContext):
     pointcloud = bool(LaunchConfiguration("pointcloud").perform(context))
 
     camera_list_full = [cameras[int(camera) - 1] for camera in camera_list]
+    print(camera_list_full)
 
     launch_description = []
 
@@ -61,6 +63,14 @@ def launch_setup(context: LaunchContext):
                         }],
                     )
                 ]
+            )
+        )
+    else:
+        launch_description.append(
+            Node(
+                package="topic_tools",
+                executable="relay",
+                arguments=[f"{camera_list_full[0]["name"]}/points", "depth_combined_cloud"]
             )
         )
 

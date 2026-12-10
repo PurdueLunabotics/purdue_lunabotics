@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<launch>
+    <push_ros_namespace namespace="mini"/> 
+
+    <include file="$(find-pkg-share lunabot_bringup)/launch/robot.launch">
+        <arg name="entity_name" value="mini_bot"/>
+        <arg name="tf_prefix" value="mini/"/>
+        <arg name="radius" value="'0.125'"/>
+        <arg name="id_offset" value="100"/>
+        <arg name="cams" value="3,4"/>
+
+        <arg name="starting_x" value="2.75"/>
+        <arg name="starting_y" value="1.75"/>
+        <arg name="starting_yaw" value="0"/>
+    </include>
+</launch>
