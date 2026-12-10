@@ -91,6 +91,7 @@
             (pkgs.python3.withPackages (ps: with ps; [ lightglue protobuf ]))
             pkgs.rosPackages.jazzy.usb-cam
             pkgs.rosPackages.jazzy.ffmpeg-image-transport
+            pkgs.rosPackages.jazzy.imu-filter-madgwick
             pkgs.librsvg
             pkgs.gdk-pixbuf
             pkgs.wrapGAppsHook3
