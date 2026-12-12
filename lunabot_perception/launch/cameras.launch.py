@@ -9,7 +9,7 @@ cameras = [
     { "serial": 141222070808, "name": "d455_front", "has_imu": False, "infra": True, "color": True, "depth": True, "align_depth": False },
     { "serial": 349622073231, "name": "d455_back", "has_imu": False, "infra": False, "color": True, "depth": True, "align_depth": False },
     { "serial": 339222072367, "name": "d455_front", "has_imu": False, "infra": True, "color": True, "depth": True, "align_depth": False },
-    { "serial": 939622074382, "name": "d455_back", "has_imu": True, "infra": False, "color": True, "depth": True, "align_depth": False },
+    { "serial": 939622074382, "name": "d455_back", "has_imu": True, "infra": True, "color": False, "depth": True, "align_depth": False },
 ]
 
 def launch_setup(context: LaunchContext):

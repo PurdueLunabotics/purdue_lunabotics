@@ -14,6 +14,16 @@ find_package(image_proc REQUIRED)
 find_package(rtabmap_util REQUIRED)
 find_package(tf2_ros REQUIRED)
 
+find_package(rclcpp REQUIRED)
+find_package(realsense2_camera_msgs REQUIRED)
+find_package(sensor_msgs REQUIRED)
+find_package(message_filters REQUIRED)
+find_package(nlohmann_json REQUIRED)
+
+add_executable(realsense_filter src/realsense_filter_node.cpp)
+ament_target_dependencies(realsense_filter rclcpp realsense2_camera_msgs sensor_msgs message_filters)
+target_link_libraries(realsense_filter nlohmann_json::nlohmann_json)
+
 # Install launch files
 install(DIRECTORY
         launch
@@ -28,6 +38,7 @@ install(PROGRAMS
 
 # Install C++ files
 install(TARGETS
+  realsense_filter
   DESTINATION lib/${PROJECT_NAME})
 
 install(PROGRAMS
