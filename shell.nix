@@ -52,6 +52,7 @@ pkgs.mkShell {
             python3Packages.pytest
             python3Packages.scikit-learn
             python3Packages.shapely
+            topic-tools
             rclcpp
             rclpy
             robot-state-publisher

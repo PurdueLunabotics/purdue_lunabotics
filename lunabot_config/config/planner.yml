@@ -147,7 +147,7 @@ global_costmap:
       global_frame: "map"
       robot_base_frame: "base_link"
       static_layer:
-        map_topic: "/rtabmap/map"
+        map_topic: "/map"
       obstacle_layer:
         crater:
           topic: "/rtabmap/crater"
@@ -160,7 +160,7 @@ local_costmap:
       global_frame: "map"
       robot_base_frame: "base_link"
       static_layer:
-        map_topic: "/rtabmap/map"
+        map_topic: "/map"
       obstacle_layer:
         crater:
           topic: "/rtabmap/crater"
@@ -178,7 +178,7 @@ mini:
         global_frame: "mini/map"
         robot_base_frame: "mini/base_link"
         static_layer:
-          map_topic: "/mini/rtabmap/map"
+          map_topic: "/mini/map"
         obstacle_layer:
           crater:
             topic: "/mini/rtabmap/crater"
@@ -191,7 +191,7 @@ mini:
         global_frame: "mini/map"
         robot_base_frame: "mini/base_link"
         static_layer:
-          map_topic: "/mini/rtabmap/map"
+          map_topic: "/mini/map"
         obstacle_layer:
           crater:
             topic: "/mini/rtabmap/crater"
