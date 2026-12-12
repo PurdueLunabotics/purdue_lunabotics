@@ -1,0 +1,134 @@
+{
+  "nodes": {
+    "flake-utils": {
+      "inputs": {
+        "systems": "systems"
+      },
+      "locked": {
+        "lastModified": 1731533236,
+        "narHash": "sha256-l0KFg5HjrsfsO/JpG+r7fRrqm12kzFHyUHqHCVpMMbI=",
+        "owner": "numtide",
+        "repo": "flake-utils",
+        "rev": "11707dc2f618dd54ca8739b309ec4fc024de578b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "numtide",
+        "repo": "flake-utils",
+        "type": "github"
+      }
+    },
+    "nix-ros-overlay": {
+      "inputs": {
+        "flake-utils": "flake-utils",
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "rosdistro": "rosdistro"
+      },
+      "locked": {
+        "lastModified": 1794039692,
+        "narHash": "sha256-LxoRIHc9WMcpcGpfmj1sYbwuBa8HjHenE+3N2iUgKTg=",
+        "owner": "lopsided98",
+        "repo": "nix-ros-overlay",
+        "rev": "971fa9ca86c79a4997e7c6b2f9df0cb754e7256a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "lopsided98",
+        "ref": "master",
+        "repo": "nix-ros-overlay",
+        "type": "github"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1795234589,
+        "narHash": "sha256-f/VVvxf5RsQgWVhUtefoca5ktVg0DA2bnkMOcmSnozo=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "2786a2a72088ecf32aea5b3ec52099e6a7cff78f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "nix-ros-overlay": "nix-ros-overlay",
+        "nixpkgs": "nixpkgs",
+        "rtabmap": "rtabmap",
+        "rtabmap_ros": "rtabmap_ros"
+      }
+    },
+    "rosdistro": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1791856650,
+        "narHash": "sha256-CwJlC/+WJgk02mEAn2/DJu67EVlnHjdSORE/IF8WBjs=",
+        "owner": "ros",
+        "repo": "rosdistro",
+        "rev": "2080626b0e2090677be8c0b5f14953ca22fa18e6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ros",
+        "repo": "rosdistro",
+        "type": "github"
+      }
+    },
+    "rtabmap": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795502366,
+        "narHash": "sha256-1O5pvy0wggZ2KpqxABsXyf6F5c9NL7r5H2IQCpl8O74=",
+        "owner": "introlab",
+        "repo": "rtabmap",
+        "rev": "018eeb2b3dac94ffc5d162f718d15affb594d21b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "introlab",
+        "repo": "rtabmap",
+        "type": "github"
+      }
+    },
+    "rtabmap_ros": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795634183,
+        "narHash": "sha256-OhVdvYldaxSYjVaV4111+U0z9p6Hul3G+wN2Mgm8zS0=",
+        "owner": "introlab",
+        "repo": "rtabmap_ros",
+        "rev": "c7b5cf63bfe055e3583cfb0904e2746c3232007d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "introlab",
+        "repo": "rtabmap_ros",
+        "type": "github"
+      }
+    },
+    "systems": {
+      "locked": {
+        "lastModified": 1681028828,
+        "narHash": "sha256-Vy1rq5AaRuLzOxct8nz4T6wlgyUR7zLU309k9mBC768=",
+        "owner": "nix-systems",
+        "repo": "default",
+        "rev": "da67096a3b9bf56a91d16901293e51ba5b49a27e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-systems",
+        "repo": "default",
+        "type": "github"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}
