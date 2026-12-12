@@ -167,9 +167,11 @@
             <param name="Odom/Holonomic" value="'false'"/> <!-- Not holonomic (stafe) robot -->
             <param name="Rtabmap/ImagesAlreadyRectified" value="'false'"/> <!-- Rtabmap should rectify the image -->
 
-            <remap from="depth/image"         to="$(var odom_cam_name)/camera/aligned_depth_to_color/image_raw"/>
-            <remap from="rgb/image"           to="$(var odom_cam_name)/camera/color/image_raw"/>
-            <remap from="rgb/camera_info"     to="$(var odom_cam_name)/camera/color/camera_info"/>
+            <remap from="depth/image"         to="$(var odom_cam_name)/camera/depth/image_rect_raw_filtered"/>
+            <remap from="rgb/image"           to="$(var odom_cam_name)/camera/color/infra1/image_rect_raw_filtered"/>
+            <remap from="rgb/camera_info"     to="$(var odom_cam_name)/camera/camera_info"/>
+            <remap from="imu"         to="$(var odom_cam_name)/imu"/>
+            <param name="wait_imu_to_init" value="true"/>
 
         </node>
 
@@ -191,10 +193,11 @@
             <remap from="scan_cloud"              to="$(var scan_cloud)"/>
 
 
-            <remap from="depth/image"             to="$(var odom_cam_name)/camera/aligned_depth_to_color/image_raw"/>
-            <remap from="rgb/image"               to="$(var odom_cam_name)/camera/color/image_raw"/>
-
-            <remap from="rgb/camera_info"         to="$(var odom_cam_name)/camera/color/camera_info"/>
+            <remap from="depth/image"             to="$(var odom_cam_name)/camera/depth/image_rect_raw_filtered"/>
+            <remap from="rgb/image"               to="$(var odom_cam_name)/camera/infra1/image_rect_raw_filtered"/>
+            <remap from="rgb/camera_info"         to="$(var odom_cam_name)/camera/camera_info"/>
+            <remap from="imu"         to="$(var odom_cam_name)/imu"/>
+            <param name="wait_imu_to_init" value="true"/>
 
             <param name="sync_queue_size"         value="100"/>
             <param name="queue_size"         value="100"/>
