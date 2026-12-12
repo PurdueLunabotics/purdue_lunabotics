@@ -1,5 +1,5 @@
 names:
   rtabmap:
     cmake-args:
-      - "-DCMAKE_PREFIX_PATH=/rtabmap_ws/src/LightGlue/env/"
+      - "-DCMAKE_PREFIX_PATH=~/.venv"
       - "-DWITH_PYTHON=ON"

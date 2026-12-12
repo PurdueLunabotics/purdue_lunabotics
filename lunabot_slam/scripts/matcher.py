@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/home/luna/.venv/bin/python3
 #
 # To use with rtabmap:
 #   --Vis/FeatureType 15 --Kp/DetectorStrategy 15 --PyDetector/Path "~/SuperPointPretrainedNetwork/rtabmap_superpoint.py"
@@ -7,7 +7,7 @@
 from lightglue.utils import numpy_image_to_torch
 import random
 import numpy as np
-import torch
+import torch, torch_migraphx
 import os
 from lightglue import LightGlue
 from time import perf_counter
