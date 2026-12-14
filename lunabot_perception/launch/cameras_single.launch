@@ -46,6 +46,7 @@
             <param name="clip_distance"                 value="-1.0"/>
 
             <param name="depth_module.emitter_on_off"                 value="true"/>
+            <param name="depth_module.exposure"                 value="5214"/>
 
             <param name="enable_gyro"                 value="$(var imu)"/>
             <param name="enable_accel"                 value="$(var imu)"/>
