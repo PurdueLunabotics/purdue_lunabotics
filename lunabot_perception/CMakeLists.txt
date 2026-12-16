@@ -19,6 +19,10 @@ install(DIRECTORY
         launch
         DESTINATION share/${PROJECT_NAME}/)
 
+install(DIRECTORY
+        calibrations
+        DESTINATION share/${PROJECT_NAME}/)
+
 install(PROGRAMS
   src/crater_generation.py
   src/hough.py
