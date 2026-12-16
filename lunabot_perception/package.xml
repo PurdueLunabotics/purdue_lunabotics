@@ -17,6 +17,7 @@
   <depend>unitree_lidar_ros2</depend>
   <depend>python3-sklearn</depend>
   <depend>topic_tools</depend>
+  <depend>realsense2_camera_msgs</depend>
 
   <!-- Used for launch files -->
   <exec_depend>ros2launch</exec_depend> 

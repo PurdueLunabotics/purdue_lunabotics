@@ -17,12 +17,12 @@ class VelocityPIDController:
         self.ki = ki
         self.kd = kd
         self.kf = kf
-        self.total_error = 0
-        self.prev_error = 0
+        self.total_error = 0.0
+        self.prev_error = 0.0
 
     def set_setpoint(self, setpoint):
         self.setpoint = setpoint
-        self.total_error = 0  # Reset I when changing goal
+        self.total_error = 0.0  # Reset I when changing goal
 
     def update(self, state, dt):
         error = self.set_setpoint - state
@@ -37,7 +37,7 @@ class PIDController:
     Generic controller that gives PID-computed value based on setpoint and current position.
     """
 
-    def __init__(self, kp: float, ki: float, kd: float, setpoint: float = 0, max_output: float = 1., min_output: float = 0.):
+    def __init__(self, kp: float, ki: float, kd: float, setpoint: float = 0.0, max_output: float = 1., min_output: float = 0.0):
         """
         Initialize PID controller with setpoint and PID values
 
@@ -50,11 +50,11 @@ class PIDController:
         self.kp = kp
         self.ki = ki
         self.kd = kd
-        self.total_error = 0
-        self.prev_error = 0
+        self.total_error = 0.0
+        self.prev_error = 0.0
         self.max_output = max_output
         self.min_output = min_output
-        self.tolerance = 0
+        self.tolerance = 0.0
 
     def set_max_value(self, max_value: float):
         """

@@ -100,20 +100,20 @@
       cost_scaling_dist: 0.6                                                        
       cost_scaling_gain: 1.0              
       curvature_lookahead_dist: 0.6                                                 
-      desired_linear_vel: 0.25    
+      desired_linear_vel: 1.0    
       inflation_cost_scaling_factor: 3.0                                            
       interpolate_curvature_after_goal: false
       lookahead_dist: 0.6
       lookahead_time: 1.5     
       max_allowed_time_to_collision_up_to_carrot: 1.0
-      max_angular_accel: 3.2
+      max_angular_accel: 6.0
       max_lookahead_dist: 0.9
       max_robot_pose_search_dist: 1.4875
       min_approach_linear_velocity: 0.05
       min_lookahead_dist: 0.3
-      regulated_linear_scaling_min_radius: 0.9  
+      regulated_linear_scaling_min_radius: 0.4  
       regulated_linear_scaling_min_speed: 0.1
-      rotate_to_heading_angular_vel: 1.8
+      rotate_to_heading_angular_vel: 3.0
       rotate_to_heading_min_angle: 0.785
       stateful: true          
       transform_tolerance: 0.1

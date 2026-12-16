@@ -32,7 +32,7 @@
     <arg name="lidar" default="false"/>
 
     <arg name="cams"                    default="1,2" /> <!-- Camera numbers -->
-    <arg name="odom_cam_name"           default="d455_front" />
+    <arg name="odom_cam_name"           default="d455_back" />
 
     <!-- Record Args -->
     <arg name="exp_name" default="exp" />
@@ -163,13 +163,17 @@
             <param name="odom_frame_id"            value="$(var tf_prefix)odom"/>
             <param name="publish_null_when_lost"            value="false"/>
 
+	    <param name="Odom/KeyFrameThr" value="'0.5'"/>
+
             <param name="Odom/ResetCountdown" value="'1'"/>
             <param name="Odom/Holonomic" value="'false'"/> <!-- Not holonomic (stafe) robot -->
-            <param name="Rtabmap/ImagesAlreadyRectified" value="'false'"/> <!-- Rtabmap should rectify the image -->
+            <param name="Rtabmap/ImagesAlreadyRectified" value="'true'"/> <!-- Rtabmap should rectify the image -->
 
-            <remap from="depth/image"         to="$(var odom_cam_name)/camera/aligned_depth_to_color/image_raw"/>
-            <remap from="rgb/image"           to="$(var odom_cam_name)/camera/color/image_raw"/>
-            <remap from="rgb/camera_info"     to="$(var odom_cam_name)/camera/color/camera_info"/>
+            <remap from="depth/image"         to="$(var odom_cam_name)/camera/depth/image_rect_raw_filtered"/>
+            <remap from="rgb/image"           to="$(var odom_cam_name)/camera/infra1/image_rect_raw_filtered"/>
+            <remap from="rgb/camera_info"     to="$(var odom_cam_name)/camera/camera_info"/>
+            <remap from="imu"         to="$(var odom_cam_name)/imu"/>
+            <param name="wait_imu_to_init" value="true"/>
 
         </node>
 
@@ -191,15 +195,16 @@
             <remap from="scan_cloud"              to="$(var scan_cloud)"/>
 
 
-            <remap from="depth/image"             to="$(var odom_cam_name)/camera/aligned_depth_to_color/image_raw"/>
-            <remap from="rgb/image"               to="$(var odom_cam_name)/camera/color/image_raw"/>
-
-            <remap from="rgb/camera_info"         to="$(var odom_cam_name)/camera/color/camera_info"/>
+            <remap from="depth/image"             to="$(var odom_cam_name)/camera/depth/image_rect_raw_filtered"/>
+            <remap from="rgb/image"               to="$(var odom_cam_name)/camera/infra1/image_rect_raw_filtered"/>
+            <remap from="rgb/camera_info"         to="$(var odom_cam_name)/camera/camera_info"/>
+            <remap from="imu"         to="$(var odom_cam_name)/imu"/>
 
             <param name="sync_queue_size"         value="100"/>
             <param name="queue_size"         value="100"/>
             <param name="approx_sync"             value="true"/>
             <param name="map_always_update"       value="true"/>
+            <param name="wait_imu_to_init" value="true"/>
 
             <!-- RTAB-Map's parameters -->
             <param name="Grid/Sensor"             value="'0'"/> <!-- Only use point clouds-->
